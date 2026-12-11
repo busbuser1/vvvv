@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fortnite Token Spins</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:linear-gradient(160deg,#f7e7b0 0%,#e9c25c 30%,#caa23a 70%,#8a6a1f 100%);min-height:100vh;color:#3a2a08}
+body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 6px);pointer-events:none}
+#auth{max-width:380px;margin:60px auto;background:rgba(255,250,230,.92);border:3px solid #8a6a1f;border-radius:16px;padding:24px;box-shadow:0 8px 30px rgba(60,40,0,.35);position:relative}
+#auth h1{font-size:22px;text-align:center;color:#7a5a10;margin-bottom:6px}
+#auth .sub{text-align:center;font-size:13px;color:#8a6a1f;margin-bottom:16px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:14px}
+.auth-tabs button{flex:1;padding:8px;border:2px solid #8a6a1f;border-radius:8px;background:#f5e3ae;font-weight:bold;cursor:pointer;color:#5a4208}
+.auth-tabs button.act{background:linear-gradient(180deg,#ffd75e,#d9a521);color:#3a2600}
+#auth input{width:100%;padding:10px;margin-bottom:10px;border:2px solid #c9a23a;border-radius:8px;font-size:15px;background:#fffbe9}
+#auth .err{color:#b00020;font-size:13px;min-height:16px;margin-bottom:6px}
+#auth .go{width:100%;padding:11px;border:none;border-radius:8px;background:linear-gradient(180deg,#ffd75e,#d9a521);font-weight:bold;font-size:16px;cursor:pointer;color:#3a2600;border:2px solid #8a6a1f}
+#app{display:none;max-width:980px;margin:0 auto;padding:14px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(255,250,230,.92);border:3px solid #8a6a1f;border-radius:14px;padding:10px 14px;margin-bottom:12px}
+header.top .logo{font-weight:bold;font-size:20px;color:#7a5a10}
+.hello{font-size:14px;color:#5a4208}
+.balance{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:bold;font-size:18px;background:#fff6d8;border:2px solid #c9a23a;border-radius:10px;padding:6px 12px}
+.vbic{width:20px;height:20px;vertical-align:middle}
+.vbe{font-size:18px}
+nav.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+nav.tabs button{padding:10px 18px;border:2px solid #8a6a1f;border-radius:10px 10px 0 0;background:#f5e3ae;font-weight:bold;font-size:15px;cursor:pointer;color:#5a4208}
+nav.tabs button.act{background:linear-gradient(180deg,#ffd75e,#d9a521);color:#3a2600}
+section.tab{display:none;background:rgba(255,250,230,.92);border:3px solid #8a6a1f;border-radius:0 14px 14px 14px;padding:18px;min-height:420px;position:relative;overflow:hidden}
+section.tab.act{display:block}
+h2{color:#7a5a10;margin-bottom:12px}
+.btn{padding:11px 22px;border:2px solid #8a6a1f;border-radius:10px;background:linear-gradient(180deg,#ffd75e,#d9a521);font-weight:bold;font-size:16px;cursor:pointer;color:#3a2600}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.small{padding:6px 12px;font-size:13px}
+.chest-wrap{text-align:center;padding:10px 0}
+.chest-box{position:relative;display:inline-block;width:230px;height:230px}
+.chest-box img{width:100%;height:100%;object-fit:contain}
+.chest-emoji{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px}
+.shake{animation:shake .12s linear 7}
+@keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}75%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+.wheel-zone{margin-top:16px}
+.wheel-view{position:relative;overflow:hidden;border:3px solid #8a6a1f;border-radius:12px;background:#fff6d8;height:170px}
+.needle{position:absolute;left:50%;top:0;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #c62828;z-index:5}
+.strip{position:absolute;top:14px;left:0;display:flex;will-change:transform}
+.card{width:110px;min-height:130px;margin:0 4px;border:2px solid #c9a23a;border-radius:10px;background:#fffbe9;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:6px 4px;flex:none}
+.card .cimg{height:62px;display:flex;align-items:center;justify-content:center}
+.card .cimg img{max-width:58px;max-height:58px;object-fit:contain}
+.card .cimg .fe{font-size:40px}
+.card .cname{font-size:11px;text-align:center;font-weight:bold;color:#5a4208;margin-top:4px}
+.card .cval{font-size:12px;margin-top:2px;color:#7a5a10;font-weight:bold}
+.card.win{outline:3px solid #c62828;background:#fff3c4}
+.card.r-common{border-color:#7ec850}
+.card.r-uncommon{border-color:#3fa34d}
+.card.r-rare{border-color:#3d7bfa}
+.card.r-epic{border-color:#a44bfa}
+.card.r-legendary{border-color:#ffa02e}
+.card.r-secret{border-color:#b0265a;background:#ffeef5}
+.card.r-impossible{border-color:#ffd54a;background:linear-gradient(180deg,#fff8d8,#ffe98a)}
+.rtag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:bold;color:#fff}
+#iceTab{background:linear-gradient(180deg,#dff3ff,#a9d6f5);border-color:#2b6ea8}
+#iceTab h2,#iceTab .cval{color:#134a73}
+#iceTab .wheel-view{background:#eaf7ff;border-color:#2b6ea8}
+#iceTab .card{background:#eef8ff;border-color:#7db8dd}
+#iceTab .card.r-impossible{background:linear-gradient(180deg,#e8f7ff,#bfe4ff)}
+#iceTab .needle{border-top-color:#1a5f96}
+#iceTab .btn{background:linear-gradient(180deg,#bfe6ff,#5aa8dd);border-color:#2b6ea8;color:#0d3a5c}
+.timer{background:#0d3a5c;color:#cfeaff;border-radius:10px;padding:10px 14px;font-weight:bold;font-size:15px;display:inline-block;margin-bottom:14px}
+.snow{position:absolute;top:-20px;color:#fff;font-size:16px;pointer-events:none;animation:fall linear infinite;text-shadow:0 0 4px #9fd0ff}
+@keyframes fall{to{transform:translateY(460px) rotate(360deg)}}
+table.rew{width:100%;border-collapse:collapse;background:#fffbe9}
+table.rew th,table.rew td{border:1px solid #d9b95c;padding:7px 9px;font-size:14px;text-align:left}
+table.rew th{background:#f5e3ae;color:#5a4208}
+table.rew tr.tok{background:linear-gradient(90deg,#fff3b8,#ffe98a);font-weight:bold}
+.inv-item{display:flex;align-items:center;gap:12px;background:#fffbe9;border:2px solid #d9b95c;border-radius:10px;padding:10px;margin-bottom:10px}
+.inv-item .iimg{width:58px;height:58px;flex:none;display:flex;align-items:center;justify-content:center}
+.inv-item .iimg img{max-width:100%;max-height:100%;object-fit:contain}
+.inv-item .iimg .fe{font-size:38px}
+.inv-info{flex:1}
+.inv-info .nm{font-weight:bold;color:#5a4208}
+.inv-info .rt{font-size:12px;margin-top:2px}
+.inv-info .pr{font-size:13px;color:#7a5a10;margin-top:2px;font-weight:bold}
+.hist{margin-top:14px;font-size:13px;color:#5a4208}
+.hist b{color:#7a5a10}
+#imgPanel{position:fixed;inset:0;background:rgba(30,20,0,.55);display:none;z-index:50;align-items:center;justify-content:center}
+#imgPanel .panel{background:#fffbe9;border:3px solid #8a6a1f;border-radius:14px;max-width:560px;width:92%;max-height:80vh;overflow:auto;padding:18px}
+#imgPanel h3{color:#7a5a10;margin-bottom:10px}
+.imgrow{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0;border-bottom:1px dashed #e4d19a}
+.imgrow .ok{color:#1b7a1b;font-weight:bold}
+.imgrow .no{color:#b00020;font-weight:bold}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#3a2600;color:#ffd75e;padding:12px 22px;border-radius:12px;font-weight:bold;display:none;z-index:60;max-width:90vw;text-align:center}
+#jack{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,215,80,.92),rgba(120,80,0,.85));display:none;z-index:70;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+#jack .big{font-size:44px;color:#3a2600;font-weight:bold;text-shadow:0 2px 0 #fff}
+#jack .sub2{font-size:20px;color:#5a4208;margin-top:10px}
+.empty-note{color:#8a6a1f;font-size:14px;padding:14px;background:#fff6d8;border:2px dashed #c9a23a;border-radius:10px}
+</style>
+</head>
+<body>
+
+<div id="auth">
+  <h1>Fortnite Token Spins</h1>
+  <div class="sub">Вход или регистрация игрока</div>
+  <div class="auth-tabs">
+    <button id="atLogin" class="act" onclick="authMode('login')">Вход</button>
+    <button id="atReg" onclick="authMode('reg')">Регистрация</button>
+  </div>
+  <input id="aNick" placeholder="Ник" maxlength="20">
+  <input id="aPass" type="password" placeholder="Пароль" maxlength="30">
+  <input id="aPass2" type="password" placeholder="Повтор пароля" maxlength="30" style="display:none">
+  <div class="err" id="aErr"></div>
+  <button class="go" id="aGo">Войти</button>
+</div>
+
+<div id="app">
+  <header class="top">
+    <span class="logo">Fortnite Token Spins</span>
+    <span class="hello" id="hello"></span>
+    <div class="balance"><span id="balIc"></span><span id="balVal">0</span></div>
+    <button class="btn small" onclick="showImgs()">🔍 Картинки</button>
+    <button class="btn small" onclick="logout()">Выйти</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="act" data-t="wheel" onclick="showTab('wheel')">Рулетка🛞</button>
+    <button data-t="inv" onclick="showTab('inv')">Инвентарь</button>
+    <button data-t="rew" onclick="showTab('rew')">Награды</button>
+    <button data-t="ice" onclick="showTab('ice')">❄️ Новый год</button>
+  </nav>
+
+  <section class="tab act" id="tab-wheel">
+    <h2>Открой сундук и крути колесо!</h2>
+    <div class="chest-wrap">
+      <div class="chest-box" id="chestBox">
+        <span class="chest-emoji" id="chestEmoji">🎁</span>
+        <img id="chestImg" style="display:none" alt="Сундук">
+        <img id="chestOpenImg" style="display:none" alt="Открытый сундук">
+      </div>
+      <div style="margin-top:14px"><button class="btn" id="openBtn" disabled onclick="openChest()">Открыть сундук</button></div>
+    </div>
+    <div class="wheel-zone">
+      <div class="wheel-view" id="wheelView"><div class="needle"></div><div class="strip" id="stripGold"></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-inv">
+    <h2>Инвентарь</h2>
+    <div id="invList"></div>
+    <div class="hist" id="hist"></div>
+  </section>
+
+  <section class="tab" id="tab-rew">
+    <h2>Награды сундука</h2>
+    <table class="rew">
+      <thead><tr><th>Предмет</th><th>Редкость</th><th>Шанс</th><th>Ценность</th></tr></thead>
+      <tbody id="rewBody"></tbody>
+    </table>
+  </section>
+
+  <section class="tab" id="tab-ice">
+    <h2>❄️ Новогоднее событие: Ледяное колесо!</h2>
+    <div class="timer" id="iceTimer">До удаления события: …</div>
+    <div class="chest-wrap" style="margin-top:6px">
+      <div class="chest-box">
+        <span class="chest-emoji" id="iceEmoji">🧊</span>
+        <img id="iceChestImg" style="display:none" alt="Ледяной сундук">
+      </div>
+      <div style="margin-top:14px"><button class="btn" id="iceBtn" disabled onclick="spin('ice')">Открыть ледяной сундук</button></div>
+    </div>
+    <div class="wheel-zone">
+      <div class="wheel-view" id="wheelViewIce"><div class="needle"></div><div class="strip" id="stripIce"></div></div>
+    </div>
+  </section>
+</div>
+
+<div id="imgPanel" onclick="if(event.target===this)hideImgs()">
+  <div class="panel">
+    <h3>🔍 Проверка картинок</h3>
+    <div id="imgList"></div>
+    <div style="margin-top:12px;text-align:right"><button class="btn small" onclick="hideImgs()">Закрыть</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="jack"><div class="big">🎉 ТЫ ВЫИГРАЛ ТОКЕН! 🎉</div><div class="sub2">+2 000 000 в-баксов ценности! Такого почти никто не видывал!</div></div>
+
+<script>
+var RAR={none:{n:'—',c:'#8a8a8a'},common:{n:'Обычная',c:'#7ec850'},uncommon:{n:'Необычная',c:'#3fa34d'},rare:{n:'Редкая',c:'#3d7bfa'},epic:{n:'Эпическая',c:'#a44bfa'},legendary:{n:'Легендарная',c:'#ffa02e'},secret:{n:'Секретная',c:'#b0265a'},impossible:{n:'Невозможно',c:'#c79a00'}};
+var ITEMS=[
+{id:'empty',name:'Пусто',r:'none',v:0,w:20,e:'⬛',imgs:['empty','pusto']},
+{id:'st_smile',name:'Стикер Смайл',r:'common',v:100,w:10,e:'🙂',imgs:['sticker_smile','smile','смайл']},
+{id:'st_karas',name:'Стикер Карась',r:'common',v:100,w:10,e:'🐟',imgs:['sticker_karas','karas','карась']},
+{id:'st_burger',name:'Стикер Бургер',r:'common',v:100,w:10,e:'🍔',imgs:['sticker_burger','burger','бургер']},
+{id:'st_lama',name:'Стикер Лама',r:'common',v:100,w:10,e:'🦙',imgs:['sticker_lama','lama_sticker','лама']},
+{id:'st_banana',name:'Стикер Банан',r:'common',v:100,w:10,e:'🍌',imgs:['sticker_banana','banana','банан']},
+{id:'st_minik',name:'Стикер Миник',r:'common',v:100,w:10,e:'🧸',imgs:['sticker_minik','minik','миник']},
+{id:'st_marsh',name:'Стикер Маршмелка',r:'common',v:100,w:10,e:'☁️',imgs:['sticker_marshmallow','marshmallow','маршмелка']},
+{id:'pick_slurp',name:'Кирка Slurp',r:'uncommon',v:500,w:4,e:'🥤',imgs:['pick_slurp','slurp']},
+{id:'pick_lama',name:'Кирка Lama',r:'uncommon',v:500,w:4,e:'🦙',imgs:['pick_lama','lama_pick','kirka_lama']},
+{id:'pick_star',name:'Кирка Жезл Звезды',r:'uncommon',v:500,w:4,e:'✨',imgs:['pick_star','wand','star_wand','pick_wand','star','zvezd','zhezl']},
+{id:'pick_eye',name:'Кирка Всевидящее око',r:'uncommon',v:500,w:4,e:'👁️',imgs:['pick_eye','eye','oko']},
+{id:'pick_golf',name:'Кирка Гольф',r:'uncommon',v:500,w:4,e:'⛳',imgs:['pick_golf','golf']},
+{id:'pick_leviathan',name:'Кирка Левиафан',r:'secret',v:1600,w:1.5,e:'🐉',imgs:['pick_leviathan','leviathan','левиафан']},
+{id:'sp_leshiy',name:'Дух Леший',r:'rare',v:800,w:3,e:'🌲',imgs:['spirit_leshiy','leshiy','леший']},
+{id:'sp_demon',name:'Дух Демон',r:'rare',v:800,w:3,e:'😈',imgs:['spirit_demon','demon','демон']},
+{id:'sp_punk',name:'Дух Панк',r:'rare',v:800,w:3,e:'🎸',imgs:['spirit_punk','punk','панк']},
+{id:'sp_king',name:'Дух Король',r:'rare',v:800,w:3,e:'👑',imgs:['spirit_king','king','король']},
+{id:'sp_oscar',name:'Дух Sir Oscar',r:'rare',v:800,w:3,e:'🎩',imgs:['spirit_oscar','oscar','sir_oscar']},
+{id:'fish_midas',name:'Рыбка Мидаса',r:'epic',v:900,w:2.5,e:'🐟',imgs:['fish_midas','midas','мидас']},
+{id:'fish_win',name:'Рыбка Win',r:'epic',v:900,w:2.5,e:'🏆',imgs:['fish_win','win']},
+{id:'fish_kraken',name:'Рыбка Kraken',r:'epic',v:900,w:2.5,e:'🦑',imgs:['fish_kraken','kraken']},
+{id:'battle_pass',name:'Боевой пропуск',r:'legendary',v:1000,w:1.2,e:'🎫',imgs:['battle_pass','battl_pass','боевой_пропуск']},
+{id:'glider_trevis',name:'Дельтаплан Trevis',r:'legendary',v:1000,w:1.2,e:'🪂',imgs:['glider_trevis','trevis','glider','дельтаплан']},
+{id:'anril',name:'Анрил',r:'legendary',v:1000,w:1.2,e:'💎',imgs:['anril','анрил']},
+{id:'token',name:'Токен',r:'impossible',v:2000000,w:0.05,e:'🪙',imgs:['token','токен']}
+];
+var EXTRA=[{key:'chest',names:['chest','сундук','chest_closed']},{key:'chest_open',names:['chest_open','chest_opened','open_chest','сундук_открытый']},{key:'vbucks',names:['vbucks','вбакс','vbucks_icon']}];
+var EXT=['png','png.png','jpg','jpg.png','jpeg','jpeg.png','webp','webp.png','gif','gif.png','PNG','JPG','PNG.png','JPG.png','jfif','jfif.png','avif','bmp'];
+var resolved={}, vbURL=null, built=false, cur=null, spinning={gold:false,ice:false};
+var STEP=118, spinDur=4200;
+
+function pathsOf(name){var a=[];for(var i=0;i<EXT.length;i++){a.push('images/'+name+'.'+EXT[i]);}for(var j=0;j<EXT.length;j++){a.push(name+'.'+EXT[j]);}return a;}
+function tryLoad(list){return new Promise(function(res){var i=0;(function next(){if(i>=list.length)return res(null);var im=new Image();im.onload=function(){res(list[i]);};im.onerror=function(){i++;next();};im.src=list[i];})();});}
+
+function preload(){
+  var jobs=[];
+  ITEMS.forEach(function(it){jobs.push(tryLoad(pathsOf(it.imgs[0]).concat.apply(pathsOf(it.imgs[0]),it.imgs.slice(1).map(pathsOf))).then(function(u){resolved[it.id]=u;}));});
+  EXTRA.forEach(function(x){jobs.push(tryLoad(x.names.reduce(function(a,n){return a.concat(pathsOf(n));},[])).then(function(u){resolved[x.key]=u;if(x.key==='vbucks')vbURL=u;applyChestImgs();}));});
+  Promise.all(jobs).then(function(){applyChestImgs();built=true;enableBtns();renderAll();});
+  setTimeout(function(){if(!built){built=true;enableBtns();}},6000);
+}
+function applyChestImgs(){
+  if(resolved['chest']){var ci=document.getElementById('chestImg');ci.src=resolved['chest'];ci.style.display='block';document.getElementById('chestEmoji').style.display='none';}
+  if(resolved['chest_open']){var co=document.getElementById('chestOpenImg');co.src=resolved['chest_open'];}
+  if(resolved['chest_open']){var ic=document.getElementById('iceChestImg');ic.src=resolved['chest_open'];document.getElementById('iceEmoji').style.display='none';}
+}
+function enableBtns(){document.getElementById('openBtn').disabled=false;var d=new Date()>=DEADLINE;document.getElementById('iceBtn').disabled=d;}
+function vbIcon(){return vbURL?'<img class="vbic" src="'+vbURL+'">':'<span class="vbe">🪙</span>';}
+function imgTag(it){return resolved[it.id]?'<img src="'+resolved[it.id]+'">':'<span class="fe">'+it.e+'</span>';}
+function fmt(n){return n.toLocaleString('ru-RU');}
+
+/* --- storage & auth --- */
+function getUsers(){try{return JSON.parse(localStorage.getItem('fts_users')||'{}');}catch(e){return{};}}
+function saveUsers(u){localStorage.setItem('fts_users',JSON.stringify(u));}
+var authModeCur='login';
+function authMode(m){authModeCur=m;document.getElementById('atLogin').className=m==='login'?'act':'';document.getElementById('atReg').className=m==='reg'?'act':'';document.getElementById('aPass2').style.display=m==='reg'?'block':'none';document.getElementById('aGo').textContent=m==='reg'?'Зарегистрироваться':'Войти';document.getElementById('aErr').textContent='';}
+document.getElementById('aGo').onclick=function(){
+  var nick=document.getElementById('aNick').value.trim(), p=document.getElementById('aPass').value, p2=document.getElementById('aPass2').value, err=document.getElementById('aErr');
+  if(nick.length<2){err.textContent='Ник должен быть от 2 символов.';return;}
+  if(p.length<3){err.textContent='Пароль должен быть от 3 символов.';return;}
+  var u=getUsers();
+  if(authModeCur==='reg'){
+    if(u[nick]){err.textContent='Такой ник уже занят.';return;}
+    if(p!==p2){err.textContent='Пароли не совпадают.';return;}
+    u[nick]={pass:p,bal:500,inv:{},hist:[]};saveUsers(u);
+  }else{
+    if(!u[nick]){err.textContent='Такого игрока нет. Зарегистрируйся!';return;}
+    if(u[nick].pass!==p){err.textContent='Неверный пароль.';return;}
+  }
+  localStorage.setItem('fts_cur',nick);enter(nick);
+};
+function enter(nick){cur=nick;document.getElementById('auth').style.display='none';document.getElementById('app').style.display='block';document.getElementById('hello').textContent='Привет, '+nick+'!';renderAll();}
+function logout(){localStorage.removeItem('fts_cur');cur=null;document.getElementById('app').style.display='none';document.getElementById('auth').style.display='block';}
+function me(){var u=getUsers();return u[cur];}
+function saveMe(m){var u=getUsers();u[cur]=m;saveUsers(u);}
+
+/* --- tabs --- */
+function showTab(t){
+  var bs=document.querySelectorAll('nav.tabs button');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-t')===t?'act':'';
+  var ss=document.querySelectorAll('section.tab');for(var j=0;j<ss.length;j++)ss[j].className='tab'+(ss[j].id==='tab-'+t?' act':'');
+}
+
+/* --- wheel --- */
+function cardHTML(it){return '<div class="cimg">'+imgTag(it)+'</div><div class="cname">'+it.name+'</div><div class="cval">'+(it.v?vbIcon()+fmt(it.v):'—')+'</div>';}
+function buildStrip(el){el.innerHTML='';for(var b=0;b<12;b++){for(var j=0;j<ITEMS.length;j++){var c=document.createElement('div');c.className='card r-'+ITEMS[j].r;c.innerHTML=cardHTML(ITEMS[j]);el.appendChild(c);}}}
+function centerOf(idx,vw){return (vw/2)-(idx*STEP+STEP/2);}
+function pickWeighted(){var tot=0;ITEMS.forEach(function(i){tot+=i.w;});var r=Math.random()*tot,a=0;for(var i=0;i<ITEMS.length;i++){a+=ITEMS[i].w;if(r<=a)return i;}return ITEMS.length-1;}
+function spin(kind){
+  if(spinning[kind]||!built||!cur)return;
+  spinning[kind]=true;
+  document.getElementById('openBtn').disabled=true;document.getElementById('iceBtn').disabled=true;
+  clickSnd();
+  if(kind==='gold')doChestShake();
+  var strip=kind==='gold'?document.getElementById('stripGold'):document.getElementById('stripIce');
+  var view=kind==='gold'?document.getElementById('wheelView'):document.getElementById('wheelViewIce');
+  buildStrip(strip);
+  var reps=12, per=ITEMS.length;
+  var base=5*per;
+  var vw=view.offsetWidth;
+  strip.style.transition='none';
+  strip.style.transform='translateX('+centerOf(base,vw)+'px)';
+  void strip.offsetWidth;
+  var winnerIdx=pickWeighted();
+  var target=(5+2+Math.floor(Math.random()*3))*per+winnerIdx;
+  var startX=centerOf(base,vw), endX=centerOf(target,vw);
+  var t0=null, lastTick=-1, done=false;
+  function finish(){
+    if(done)return;done=true;
+    var cards=strip.children;
+    for(var i=0;i<cards.length;i++)cards[i].className=cards[i].className.replace(' win','');
+    var wc=cards[target];if(wc)wc.className+=' win';
+    var it=ITEMS[winnerIdx];
+    setTimeout(function(){
+      spinning[kind]=false;
+      if(kind==='gold')closeChest();
+      enableBtns();
+      if(kind==='gold')givePrize(it);else givePrize(it,true);
+    },700);
+  }
+  function frame(ts){
+    if(done)return;
+    if(!t0)t0=ts;
+    var p=Math.min(1,(ts-t0)/spinDur);
+    var e=1-Math.pow(1-p,3);
+    var x=startX+(endX-startX)*e;
+    strip.style.transform='translateX('+x+'px)';
+    var passed=Math.floor((endX-x)/STEP);
+    if(passed!==lastTick){lastTick=passed;tickSnd();}
+    if(p>=1){finish();return;}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  setTimeout(finish,spinDur+1500);
+}
+function doChestShake(){
+  var box=document.getElementById('chestBox');box.className='chest-box shake';
+  setTimeout(function(){
+    box.className='chest-box';
+    var ci=document.getElementById('chestImg');
+    if(resolved['chest_open']&&resolved['chest']){ci.style.display='none';document.getElementById('chestOpenImg').style.display='block';}
+  },850);
+}
+function closeChest(){
+  var ci=document.getElementById('chestImg'),co=document.getElementById('chestOpenImg');
+  if(resolved['chest']){co.style.display='none';ci.style.display='block';}
+}
+function openChest(){spin('gold');}
+function givePrize(it,ice){
+  var m=me();
+  if(it.v>0){
+    m.inv[it.id]=(m.inv[it.id]||0)+1;
+    m.hist.unshift({n:it.name,t:new Date().toLocaleTimeString('ru-RU'),ice:!!ice});
+    if(m.hist.length>12)m.hist.pop();
+    saveMe(m);
+    if(it.id==='token'){jackpot();}else{winTune();}
+    toast((ice?'❄️ Ледяное колесо: ':'🎁 Выигрыш: ')+it.name+(it.v?' ('+fmt(it.v)+' в-баксов)':'')+'!');
+  }else{
+    sadTune();
+    toast((ice?'❄️ ':'')+'Пусто! На этот раз ничего 🙈');
+  }
+  renderAll();
+}
+function toast(t){var el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(el._h);el._h=setTimeout(function(){el.style.display='none';},3500);}
+function jackpot(){var j=document.getElementById('jack');j.style.display='flex';fanfare();setTimeout(function(){j.style.display='none';},4000);}
+
+/* --- inventory & balance --- */
+function renderAll(){renderBal();renderInv();buildRewards();}
+function renderBal(){var m=me();document.getElementById('balVal').textContent=fmt(m?m.bal:0);document.getElementById('balIc').innerHTML=vbIcon();}
+function renderInv(){
+  var m=me(),el=document.getElementById('invList');
+  if(!m)return;
+  var ids=Object.keys(m.inv).filter(function(k){return m.inv[k]>0;});
+  if(!ids.length){el.innerHTML='<div class="empty-note">Пока пусто! Открой сундук на вкладке «Рулетка🛞».</div>';}
+  else{
+    var h='';
+    ids.forEach(function(id){
+      var it=null;for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)it=ITEMS[i];
+      if(!it)return;
+      var pr=Math.round(it.v*0.6);
+      h+='<div class="inv-item"><div class="iimg">'+imgTag(it)+'</div><div class="inv-info"><div class="nm">'+it.name+' × '+m.inv[id]+'</div><div class="rt"><span class="rtag" style="background:'+RAR[it.r].c+'">'+RAR[it.r].n+'</span></div><div class="pr">Продажа: '+vbIcon()+' '+fmt(pr)+' за штуку</div></div><div style="display:flex;gap:6px"><button class="btn small" onclick="sellOne(\''+id+'\')">Продать 1</button><button class="btn small" onclick="sellAll(\''+id+'\')">Продать все</button></div></div>';
+    });
+    el.innerHTML=h;
+  }
+  var hs=document.getElementById('hist');
+  if(m.hist&&m.hist.length){var s='<b>Последние выигрыши:</b><br>';m.hist.forEach(function(x){s+='• '+x.n+(x.ice?' ❄️':'')+' — '+x.t+'<br>';});hs.innerHTML=s;}else hs.innerHTML='';
+}
+function sellOne(id){var m=me();if(!m.inv[id]||m.inv[id]<1)return;var it=null;for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)it=ITEMS[i];m.inv[id]--;m.bal+=Math.round(it.v*0.6);saveMe(m);coinSnd();toast('Продано: '+it.name+' за '+fmt(Math.round(it.v*0.6))+' в-баксов');renderAll();}
+function sellAll(id){var m=me(),c=m.inv[id]||0;if(c<1)return;var it=null;for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)it=ITEMS[i];var sum=c*Math.round(it.v*0.6);m.inv[id]=0;m.bal+=sum;saveMe(m);coinSnd();toast('Продано: '+it.name+' × '+c+' за '+fmt(sum)+' в-баксов');renderAll();}
+
+/* --- rewards --- */
+function buildRewards(){
+  var tot=0;ITEMS.forEach(function(i){tot+=i.w;});
+  var h='';
+  ITEMS.forEach(function(it){
+    var ch=it.v?(it.w/tot*100):100;
+    var chs=it.r==='impossible'?ch.toFixed(3)+' %':(ch>=10?ch.toFixed(1):ch.toFixed(2))+' %';
+    h+='<tr class="'+(it.r==='impossible'?'tok':'')+'"><td>'+it.name+'</td><td><span class="rtag" style="background:'+RAR[it.r].c+'">'+RAR[it.r].n+'</span></td><td>'+chs+'</td><td>'+(it.v?vbIcon()+' '+fmt(it.v):'—')+'</td></tr>';
+  });
+  document.getElementById('rewBody').innerHTML=h;
+}
+
+/* --- images panel --- */
+function showImgs(){
+  var h='<div class="imgrow"><span>Сундук (закрытый)</span><span class="'+(resolved['chest']?'ok':'no')+'">'+(resolved['chest']?'✓ '+resolved['chest']:'✗ не найден')+'</span></div>';
+  h+='<div class="imgrow"><span>Сундук (открытый)</span><span class="'+(resolved['chest_open']?'ok':'no')+'">'+(resolved['chest_open']?'✓ '+resolved['chest_open']:'✗ не найден')+'</span></div>';
+  h+='<div class="imgrow"><span>Иконка в-баксов</span><span class="'+(vbURL?'ok':'no')+'">'+(vbURL?'✓ '+vbURL:'✗ не найдена')+'</span></div>';
+  ITEMS.forEach(function(it){
+    h+='<div class="imgrow"><span>'+it.name+'</span><span class="'+(resolved[it.id]?'ok':'no')+'">'+(resolved[it.id]?'✓ '+resolved[it.id]:'✗ '+it.imgs[0]+'.png')+'</span></div>';
+  });
+  h+='<div style="margin-top:10px;font-size:12px;color:#8a6a1f">Файлы ищутся в папке images (рядом с index.html) с любым расширением, включая двойные вроде .png.png</div>';
+  document.getElementById('imgList').innerHTML=h;
+  document.getElementById('imgPanel').style.display='flex';
+}
+function hideImgs(){document.getElementById('imgPanel').style.display='none';}
+
+/* --- ice event --- */
+var DEADLINE=new Date('2027-01-14T23:59:00');
+setInterval(function(){
+  var el=document.getElementById('iceTimer');if(!el)return;
+  var d=DEADLINE-new Date();
+  if(d<=0){el.textContent='Событие завершено! ❄️ Колесо удалено.';document.getElementById('iceBtn').disabled=true;return;}
+  var days=Math.floor(d/86400000),h=Math.floor(d%86400000/3600000),mi=Math.floor(d%3600000/60000),s=Math.floor(d%60000/1000);
+  el.textContent='До удаления события: '+days+' дн '+h+' ч '+mi+' мин '+s+' сек';
+},1000);
+function snow(){
+  var tab=document.getElementById('tab-ice');
+  for(var i=0;i<34;i++){
+    var f=document.createElement('span');f.className='snow';f.textContent='❄';
+    f.style.left=(Math.random()*100)+'%';
+    f.style.animationDuration=(4+Math.random()*7)+'s';
+    f.style.animationDelay=(-Math.random()*8)+'s';
+    f.style.fontSize=(10+Math.random()*14)+'px';
+    f.style.opacity=0.5+Math.random()*0.5;
+    tab.appendChild(f);
+  }
+}
+
+/* --- sounds --- */
+var AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}return AC;}
+function beep(f,d,type,vol,delay){var c=ac();if(!c)return;var o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.value=vol||0.12;o.connect(g);g.connect(c.destination);var t=c.currentTime+(delay||0);g.gain.setValueAtTime(vol||0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.start(t);o.stop(t+d);}
+function tickSnd(){beep(1100,0.03,'square',0.04);}
+function clickSnd(){beep(620,0.06,'square',0.08);}
+function coinSnd(){beep(1567,0.08,'triangle',0.14);beep(2093,0.14,'triangle',0.14,0.09);}
+function winTune(){[523,659,784,1047].forEach(function(f,i){beep(f,0.16,'triangle',0.15,i*0.12);});}
+function sadTune(){beep(330,0.18,'sine',0.1);beep(262,0.25,'sine',0.1,0.18);}
+function fanfare(){[523,659,784,1047,784,1047,1319].forEach(function(f,i){beep(f,0.22,'triangle',0.18,i*0.16);});beep(1568,0.5,'triangle',0.2,1.15);}
+
+/* --- init --- */
+(function(){
+  var nick=localStorage.getItem('fts_cur');
+  var u=getUsers();
+  if(nick&&u[nick]){enter(nick);}else{document.getElementById('auth').style.display='block';}
+  buildStrip(document.getElementById('stripGold'));
+  buildStrip(document.getElementById('stripIce'));
+  buildRewards();
+  snow();
+  preload();
+  var centerHack=setInterval(function(){
+    if(!built){return;}
+    clearInterval(centerHack);
+    ['stripGold','stripIce'].forEach(function(id){
+      var el=document.getElementById(id),vw=el.parentNode.offsetWidth;
+      el.style.transform='translateX('+centerOf(5*ITEMS.length,vw)+'px)';
+    });
+  },300);
+})();
+</script>
+</body>
+</html>
